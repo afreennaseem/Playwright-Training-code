@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Practice Registration Form</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; }
+    label { display: block; margin-top: 12px; }
+    .error { color: #b00020; font-size: 0.9em; min-height: 1em; }
+    #success { color: #1b5e20; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <!--
+    A small, self-contained form used by tests/forms.spec.js.
+    It has: text inputs, a password, a dropdown, radio buttons, a checkbox,
+    client-side validation messages, and a success message after submit.
+  -->
+  <h1>Register</h1>
+  <form id="register-form" novalidate>
+    <label for="fullName">Full name</label>
+    <input id="fullName" name="fullName" type="text" />
+    <div class="error" id="fullName-error" role="alert"></div>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" />
+    <div class="error" id="email-error" role="alert"></div>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" />
+    <div class="error" id="password-error" role="alert"></div>
+
+    <label for="country">Country</label>
+    <select id="country" name="country">
+      <option value="">-- Select --</option>
+      <option value="in">India</option>
+      <option value="us">United States</option>
+      <option value="uk">United Kingdom</option>
+    </select>
+    <div class="error" id="country-error" role="alert"></div>
+
+    <fieldset>
+      <legend>Experience level</legend>
+      <label><input type="radio" name="level" value="beginner" checked /> Beginner</label>
+      <label><input type="radio" name="level" value="intermediate" /> Intermediate</label>
+      <label><input type="radio" name="level" value="expert" /> Expert</label>
+    </fieldset>
+
+    <label><input id="terms" name="terms" type="checkbox" /> I accept the terms</label>
+    <div class="error" id="terms-error" role="alert"></div>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="success" role="status"></div>
+
+  <script>
+    const form = document.getElementById('register-form');
+    const setError = (field, msg) => (document.getElementById(field + '-error').textContent = msg);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      let valid = true;
+
+      ['fullName', 'email', 'password', 'country', 'terms'].forEach((f) => setError(f, ''));
+
+      if (!data.fullName || !data.fullName.trim()) { setError('fullName', 'Full name is required'); valid = false; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email || '')) { setError('email', 'Enter a valid email address'); valid = false; }
+      if ((data.password || '').length < 8) { setError('password', 'Password must be at least 8 characters'); valid = false; }
+      if (!data.country) { setError('country', 'Please select a country'); valid = false; }
+      if (!data.terms) { setError('terms', 'You must accept the terms'); valid = false; }
+
+      const success = document.getElementById('success');
+      if (valid) {
+        success.textContent = `Welcome, ${data.fullName.trim()}! You registered as ${data.level}.`;
+        form.reset();
+      } else {
+        success.textContent = '';
+      }
+    });
+  </script>
+</body>
+</html>
